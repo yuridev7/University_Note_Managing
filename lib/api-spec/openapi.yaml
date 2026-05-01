@@ -343,6 +343,11 @@ components:
       required:
         - status
 
+    Niveau:
+      type: string
+      enum: [L1, L2, L3, M1, M2]
+      description: "Année d'études : L1/L2/L3 pour Licence, M1/M2 pour Master"
+
     Ue:
       type: object
       properties:
@@ -358,7 +363,9 @@ components:
         courseType:
           type: string
           enum: [jour, soir]
-        coefficient:
+        niveau:
+          $ref: "#/components/schemas/Niveau"
+        credit:
           type: number
       required:
         - id
@@ -366,7 +373,8 @@ components:
         - code
         - cycle
         - courseType
-        - coefficient
+        - niveau
+        - credit
 
     CreateUeBody:
       type: object
@@ -381,14 +389,17 @@ components:
         courseType:
           type: string
           enum: [jour, soir]
-        coefficient:
+        niveau:
+          $ref: "#/components/schemas/Niveau"
+        credit:
           type: number
       required:
         - name
         - code
         - cycle
         - courseType
-        - coefficient
+        - niveau
+        - credit
 
     Student:
       type: object
@@ -405,6 +416,8 @@ components:
         courseType:
           type: string
           enum: [jour, soir]
+        niveau:
+          $ref: "#/components/schemas/Niveau"
         matricule:
           type: string
       required:
@@ -413,6 +426,7 @@ components:
         - lastName
         - cycle
         - courseType
+        - niveau
         - matricule
 
     CreateStudentBody:
@@ -428,6 +442,8 @@ components:
         courseType:
           type: string
           enum: [jour, soir]
+        niveau:
+          $ref: "#/components/schemas/Niveau"
         matricule:
           type: string
       required:
@@ -435,6 +451,7 @@ components:
         - lastName
         - cycle
         - courseType
+        - niveau
         - matricule
 
     Grade:
@@ -446,19 +463,21 @@ components:
           type: integer
         ueId:
           type: integer
-        note1:
+        devoir:
           type: number
-        note2:
+          description: Note de devoir (40% de la note finale)
+        examen:
           type: number
-          nullable: true
+          description: Note d'examen (60% de la note finale)
         value:
           type: number
-          description: Computed average of note1 and note2 (or note1 alone if note2 is absent)
+          description: Note finale = devoir * 0.4 + examen * 0.6
       required:
         - id
         - studentId
         - ueId
-        - note1
+        - devoir
+        - examen
         - value
 
     CreateGradeBody:
@@ -468,15 +487,17 @@ components:
           type: integer
         ueId:
           type: integer
-        note1:
+        devoir:
           type: number
-        note2:
+          description: Note de devoir (40%)
+        examen:
           type: number
-          nullable: true
+          description: Note d'examen (60%)
       required:
         - studentId
         - ueId
-        - note1
+        - devoir
+        - examen
 
     StatsSummary:
       type: object
@@ -511,6 +532,8 @@ components:
           type: string
         courseType:
           type: string
+        niveau:
+          type: string
         matricule:
           type: string
         average:
@@ -525,6 +548,7 @@ components:
         - lastName
         - cycle
         - courseType
+        - niveau
         - matricule
         - average
         - gradeCount
@@ -543,6 +567,8 @@ components:
           type: string
         courseType:
           type: string
+        niveau:
+          type: string
         average:
           type: number
         gradeCount:
@@ -555,6 +581,7 @@ components:
         - code
         - cycle
         - courseType
+        - niveau
         - average
         - gradeCount
         - passRate

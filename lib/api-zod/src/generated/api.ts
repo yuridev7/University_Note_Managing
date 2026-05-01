@@ -23,7 +23,10 @@ export const ListUesResponseItem = zod.object({
   code: zod.string(),
   cycle: zod.enum(["licence", "master"]),
   courseType: zod.enum(["jour", "soir"]),
-  coefficient: zod.number(),
+  niveau: zod
+    .enum(["L1", "L2", "L3", "M1", "M2"])
+    .describe("Année d'études : L1\/L2\/L3 pour Licence, M1\/M2 pour Master"),
+  credit: zod.number(),
 });
 export const ListUesResponse = zod.array(ListUesResponseItem);
 
@@ -35,7 +38,10 @@ export const CreateUeBody = zod.object({
   code: zod.string(),
   cycle: zod.enum(["licence", "master"]),
   courseType: zod.enum(["jour", "soir"]),
-  coefficient: zod.number(),
+  niveau: zod
+    .enum(["L1", "L2", "L3", "M1", "M2"])
+    .describe("Année d'études : L1\/L2\/L3 pour Licence, M1\/M2 pour Master"),
+  credit: zod.number(),
 });
 
 /**
@@ -51,7 +57,10 @@ export const GetUeResponse = zod.object({
   code: zod.string(),
   cycle: zod.enum(["licence", "master"]),
   courseType: zod.enum(["jour", "soir"]),
-  coefficient: zod.number(),
+  niveau: zod
+    .enum(["L1", "L2", "L3", "M1", "M2"])
+    .describe("Année d'études : L1\/L2\/L3 pour Licence, M1\/M2 pour Master"),
+  credit: zod.number(),
 });
 
 /**
@@ -66,7 +75,10 @@ export const UpdateUeBody = zod.object({
   code: zod.string(),
   cycle: zod.enum(["licence", "master"]),
   courseType: zod.enum(["jour", "soir"]),
-  coefficient: zod.number(),
+  niveau: zod
+    .enum(["L1", "L2", "L3", "M1", "M2"])
+    .describe("Année d'études : L1\/L2\/L3 pour Licence, M1\/M2 pour Master"),
+  credit: zod.number(),
 });
 
 export const UpdateUeResponse = zod.object({
@@ -75,7 +87,10 @@ export const UpdateUeResponse = zod.object({
   code: zod.string(),
   cycle: zod.enum(["licence", "master"]),
   courseType: zod.enum(["jour", "soir"]),
-  coefficient: zod.number(),
+  niveau: zod
+    .enum(["L1", "L2", "L3", "M1", "M2"])
+    .describe("Année d'études : L1\/L2\/L3 pour Licence, M1\/M2 pour Master"),
+  credit: zod.number(),
 });
 
 /**
@@ -94,6 +109,9 @@ export const ListStudentsResponseItem = zod.object({
   lastName: zod.string(),
   cycle: zod.enum(["licence", "master"]),
   courseType: zod.enum(["jour", "soir"]),
+  niveau: zod
+    .enum(["L1", "L2", "L3", "M1", "M2"])
+    .describe("Année d'études : L1\/L2\/L3 pour Licence, M1\/M2 pour Master"),
   matricule: zod.string(),
 });
 export const ListStudentsResponse = zod.array(ListStudentsResponseItem);
@@ -106,6 +124,9 @@ export const CreateStudentBody = zod.object({
   lastName: zod.string(),
   cycle: zod.enum(["licence", "master"]),
   courseType: zod.enum(["jour", "soir"]),
+  niveau: zod
+    .enum(["L1", "L2", "L3", "M1", "M2"])
+    .describe("Année d'études : L1\/L2\/L3 pour Licence, M1\/M2 pour Master"),
   matricule: zod.string(),
 });
 
@@ -122,6 +143,9 @@ export const GetStudentResponse = zod.object({
   lastName: zod.string(),
   cycle: zod.enum(["licence", "master"]),
   courseType: zod.enum(["jour", "soir"]),
+  niveau: zod
+    .enum(["L1", "L2", "L3", "M1", "M2"])
+    .describe("Année d'études : L1\/L2\/L3 pour Licence, M1\/M2 pour Master"),
   matricule: zod.string(),
 });
 
@@ -137,6 +161,9 @@ export const UpdateStudentBody = zod.object({
   lastName: zod.string(),
   cycle: zod.enum(["licence", "master"]),
   courseType: zod.enum(["jour", "soir"]),
+  niveau: zod
+    .enum(["L1", "L2", "L3", "M1", "M2"])
+    .describe("Année d'études : L1\/L2\/L3 pour Licence, M1\/M2 pour Master"),
   matricule: zod.string(),
 });
 
@@ -146,6 +173,9 @@ export const UpdateStudentResponse = zod.object({
   lastName: zod.string(),
   cycle: zod.enum(["licence", "master"]),
   courseType: zod.enum(["jour", "soir"]),
+  niveau: zod
+    .enum(["L1", "L2", "L3", "M1", "M2"])
+    .describe("Année d'études : L1\/L2\/L3 pour Licence, M1\/M2 pour Master"),
   matricule: zod.string(),
 });
 
@@ -163,13 +193,9 @@ export const ListGradesResponseItem = zod.object({
   id: zod.number(),
   studentId: zod.number(),
   ueId: zod.number(),
-  note1: zod.number(),
-  note2: zod.number().nullish(),
-  value: zod
-    .number()
-    .describe(
-      "Computed average of note1 and note2 (or note1 alone if note2 is absent)",
-    ),
+  devoir: zod.number().describe("Note de devoir (40% de la note finale)"),
+  examen: zod.number().describe("Note d'examen (60% de la note finale)"),
+  value: zod.number().describe("Note finale = devoir \* 0.4 + examen \* 0.6"),
 });
 export const ListGradesResponse = zod.array(ListGradesResponseItem);
 
@@ -179,8 +205,8 @@ export const ListGradesResponse = zod.array(ListGradesResponseItem);
 export const CreateGradeBody = zod.object({
   studentId: zod.number(),
   ueId: zod.number(),
-  note1: zod.number(),
-  note2: zod.number().nullish(),
+  devoir: zod.number().describe("Note de devoir (40%)"),
+  examen: zod.number().describe("Note d'examen (60%)"),
 });
 
 /**
@@ -210,6 +236,7 @@ export const GetStudentStatsResponseItem = zod.object({
   lastName: zod.string(),
   cycle: zod.string(),
   courseType: zod.string(),
+  niveau: zod.string(),
   matricule: zod.string(),
   average: zod.number(),
   gradeCount: zod.number(),
@@ -226,6 +253,7 @@ export const GetUeStatsResponseItem = zod.object({
   code: zod.string(),
   cycle: zod.string(),
   courseType: zod.string(),
+  niveau: zod.string(),
   average: zod.number(),
   gradeCount: zod.number(),
   passRate: zod.number(),

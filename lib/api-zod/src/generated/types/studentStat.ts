@@ -12,6 +12,7 @@ export interface StudentStat {
   lastName: string;
   cycle: string;
   courseType: string;
+  niveau: string;
   matricule: string;
   average: number;
   gradeCount: number;

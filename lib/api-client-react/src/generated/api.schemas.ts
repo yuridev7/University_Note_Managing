@@ -9,6 +9,19 @@ export interface HealthStatus {
   status: string;
 }
 
+/**
+ * Année d'études : L1/L2/L3 pour Licence, M1/M2 pour Master
+ */
+export type Niveau = (typeof Niveau)[keyof typeof Niveau];
+
+export const Niveau = {
+  L1: "L1",
+  L2: "L2",
+  L3: "L3",
+  M1: "M1",
+  M2: "M2",
+} as const;
+
 export type UeCycle = (typeof UeCycle)[keyof typeof UeCycle];
 
 export const UeCycle = {
@@ -29,7 +42,8 @@ export interface Ue {
   code: string;
   cycle: UeCycle;
   courseType: UeCourseType;
-  coefficient: number;
+  niveau: Niveau;
+  credit: number;
 }
 
 export type CreateUeBodyCycle =
@@ -53,7 +67,8 @@ export interface CreateUeBody {
   code: string;
   cycle: CreateUeBodyCycle;
   courseType: CreateUeBodyCourseType;
-  coefficient: number;
+  niveau: Niveau;
+  credit: number;
 }
 
 export type StudentCycle = (typeof StudentCycle)[keyof typeof StudentCycle];
@@ -77,6 +92,7 @@ export interface Student {
   lastName: string;
   cycle: StudentCycle;
   courseType: StudentCourseType;
+  niveau: Niveau;
   matricule: string;
 }
 
@@ -101,6 +117,7 @@ export interface CreateStudentBody {
   lastName: string;
   cycle: CreateStudentBodyCycle;
   courseType: CreateStudentBodyCourseType;
+  niveau: Niveau;
   matricule: string;
 }
 
@@ -108,17 +125,21 @@ export interface Grade {
   id: number;
   studentId: number;
   ueId: number;
-  note1: number;
-  note2?: number | null;
-  /** Computed average of note1 and note2 (or note1 alone if note2 is absent) */
+  /** Note de devoir (40% de la note finale) */
+  devoir: number;
+  /** Note d'examen (60% de la note finale) */
+  examen: number;
+  /** Note finale = devoir * 0.4 + examen * 0.6 */
   value: number;
 }
 
 export interface CreateGradeBody {
   studentId: number;
   ueId: number;
-  note1: number;
-  note2?: number | null;
+  /** Note de devoir (40%) */
+  devoir: number;
+  /** Note d'examen (60%) */
+  examen: number;
 }
 
 export interface StatsSummary {
@@ -135,6 +156,7 @@ export interface StudentStat {
   lastName: string;
   cycle: string;
   courseType: string;
+  niveau: string;
   matricule: string;
   average: number;
   gradeCount: number;
@@ -147,6 +169,7 @@ export interface UeStat {
   code: string;
   cycle: string;
   courseType: string;
+  niveau: string;
   average: number;
   gradeCount: number;
   passRate: number;

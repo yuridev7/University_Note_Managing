@@ -7,11 +7,13 @@
  */
 import type { CreateUeBodyCourseType } from "./createUeBodyCourseType";
 import type { CreateUeBodyCycle } from "./createUeBodyCycle";
+import type { Niveau } from "./niveau";
 
 export interface CreateUeBody {
   name: string;
   code: string;
   cycle: CreateUeBodyCycle;
   courseType: CreateUeBodyCourseType;
-  coefficient: number;
+  niveau: Niveau;
+  credit: number;
 }

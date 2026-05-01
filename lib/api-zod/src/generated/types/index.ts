@@ -15,6 +15,7 @@ export * from "./createUeBodyCourseType";
 export * from "./createUeBodyCycle";
 export * from "./grade";
 export * from "./healthStatus";
+export * from "./niveau";
 export * from "./settings";
 export * from "./statsSummary";
 export * from "./student";

@@ -12,6 +12,7 @@ export interface UeStat {
   code: string;
   cycle: string;
   courseType: string;
+  niveau: string;
   average: number;
   gradeCount: number;
   passRate: number;

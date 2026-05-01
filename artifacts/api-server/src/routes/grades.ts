@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { store, nextGradeId, computeAverage } from "../store";
+import { store, nextGradeId, computeFinalGrade } from "../store";
 import {
   CreateGradeBody,
   DeleteGradeParams,
@@ -17,23 +17,18 @@ router.post("/grades", (req, res) => {
     res.status(400).json({ error: parsed.error.flatten() });
     return;
   }
-  const { studentId, ueId, note1, note2 } = parsed.data;
-  const avg = computeAverage(note1, note2 ?? null);
+  const { studentId, ueId, devoir, examen } = parsed.data;
+  const value = computeFinalGrade(devoir, examen);
 
   const existingIdx = store.grades.findIndex(
     (g) => g.studentId === studentId && g.ueId === ueId
   );
   if (existingIdx !== -1) {
-    store.grades[existingIdx] = {
-      ...store.grades[existingIdx],
-      note1,
-      note2: note2 ?? null,
-      value: avg,
-    };
+    store.grades[existingIdx] = { ...store.grades[existingIdx], devoir, examen, value };
     res.status(201).json(store.grades[existingIdx]);
     return;
   }
-  const grade = { id: nextGradeId(), studentId, ueId, note1, note2: note2 ?? null, value: avg };
+  const grade = { id: nextGradeId(), studentId, ueId, devoir, examen, value };
   store.grades.push(grade);
   res.status(201).json(grade);
 });

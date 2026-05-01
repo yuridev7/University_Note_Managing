@@ -5,6 +5,7 @@
  * University grade management API
  * OpenAPI spec version: 0.1.0
  */
+import type { Niveau } from "./niveau";
 import type { StudentCourseType } from "./studentCourseType";
 import type { StudentCycle } from "./studentCycle";
 
@@ -14,5 +15,6 @@ export interface Student {
   lastName: string;
   cycle: StudentCycle;
   courseType: StudentCourseType;
+  niveau: Niveau;
   matricule: string;
 }

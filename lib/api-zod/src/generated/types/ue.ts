@@ -5,6 +5,7 @@
  * University grade management API
  * OpenAPI spec version: 0.1.0
  */
+import type { Niveau } from "./niveau";
 import type { UeCourseType } from "./ueCourseType";
 import type { UeCycle } from "./ueCycle";
 
@@ -14,5 +15,6 @@ export interface Ue {
   code: string;
   cycle: UeCycle;
   courseType: UeCourseType;
-  coefficient: number;
+  niveau: Niveau;
+  credit: number;
 }

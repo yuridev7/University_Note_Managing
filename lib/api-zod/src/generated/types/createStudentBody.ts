@@ -7,11 +7,13 @@
  */
 import type { CreateStudentBodyCourseType } from "./createStudentBodyCourseType";
 import type { CreateStudentBodyCycle } from "./createStudentBodyCycle";
+import type { Niveau } from "./niveau";
 
 export interface CreateStudentBody {
   firstName: string;
   lastName: string;
   cycle: CreateStudentBodyCycle;
   courseType: CreateStudentBodyCourseType;
+  niveau: Niveau;
   matricule: string;
 }

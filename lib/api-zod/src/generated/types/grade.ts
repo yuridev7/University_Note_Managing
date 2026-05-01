@@ -10,8 +10,10 @@ export interface Grade {
   id: number;
   studentId: number;
   ueId: number;
-  note1: number;
-  note2?: number | null;
-  /** Computed average of note1 and note2 (or note1 alone if note2 is absent) */
+  /** Note de devoir (40% de la note finale) */
+  devoir: number;
+  /** Note d'examen (60% de la note finale) */
+  examen: number;
+  /** Note finale = devoir * 0.4 + examen * 0.6 */
   value: number;
 }

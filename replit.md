@@ -22,20 +22,28 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 A university grade management web app for private universities (French language).
 
 ### Features
-- Manage UEs (Unités d'Enseignement) — add, edit, delete — with cycle (Licence/Master) and course type (Jour/Soir)
-- Manage students — add, edit, delete — with matricule, cycle, course type
-- Grade entry — select student + UE, enter grade (0-20)
+- Manage UEs (Unités d'Enseignement) — add, edit, delete — with cycle (Licence/Master), course type (Jour/Soir), niveau (L1/L2/L3/M1/M2), and crédit count
+- Manage students — add, edit, delete — with matricule, cycle, course type, and niveau (L1–M2); filter by niveau
+- Grade entry — select student + UE (filtered by student's cycle & type), enter devoir (40%) + examen (60%); formula: `value = devoir*0.4 + examen*0.6`; live preview of computed final grade; filter students by cycle/type/niveau
 - Automatic calculation of averages per student and per UE
 - Validated / Not validated status (configurable passing grade threshold, default 10/20)
 - Dashboard with summary statistics (total students, UEs, grades, pass rate, overall average)
 - Settings page to configure the passing grade threshold
+- Export PDF — relevé de notes by UE with Devoir/Examen columns; composition view showing who composed and who didn't
 
 ### Routes
 - `/` — Dashboard
-- `/etudiants` — Student management
-- `/ues` — UE management
-- `/notes` — Grade entry and listing
+- `/etudiants` — Student management (with niveau filter)
+- `/ues` — UE management (with niveau filter and crédit field)
+- `/notes` — Grade entry: devoir + examen fields, niveau badges
+- `/export` — PDF export + composition view (ayant composé / n'ayant pas composé) per UE
 - `/parametres` — Settings (passing grade threshold)
+
+### Schema naming conventions
+- `credit` (not `coefficient`) on UEs
+- `devoir` (40%) and `examen` (60%) for grade components (not `note1`/`note2`)
+- `niveau` enum: L1/L2/L3 → cycle=licence; M1/M2 → cycle=master
+- Shared constants in `artifacts/grade-manager/src/lib/constants.ts`: `CYCLE_LABELS`, `TYPE_LABELS`, `NIVEAU_LABELS`, `getNiveauxForCycle()`
 
 ### API Endpoints (all under `/api`)
 - `GET/POST /ues` — List/create UEs

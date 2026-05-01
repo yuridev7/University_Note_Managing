@@ -9,6 +9,8 @@
 export interface CreateGradeBody {
   studentId: number;
   ueId: number;
-  note1: number;
-  note2?: number | null;
+  /** Note de devoir (40%) */
+  devoir: number;
+  /** Note d'examen (60%) */
+  examen: number;
 }

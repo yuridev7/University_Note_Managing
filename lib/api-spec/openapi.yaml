@@ -446,12 +446,19 @@ components:
           type: integer
         ueId:
           type: integer
+        note1:
+          type: number
+        note2:
+          type: number
+          nullable: true
         value:
           type: number
+          description: Computed average of note1 and note2 (or note1 alone if note2 is absent)
       required:
         - id
         - studentId
         - ueId
+        - note1
         - value
 
     CreateGradeBody:
@@ -461,12 +468,15 @@ components:
           type: integer
         ueId:
           type: integer
-        value:
+        note1:
           type: number
+        note2:
+          type: number
+          nullable: true
       required:
         - studentId
         - ueId
-        - value
+        - note1
 
     StatsSummary:
       type: object

@@ -9,5 +9,6 @@
 export interface CreateGradeBody {
   studentId: number;
   ueId: number;
-  value: number;
+  note1: number;
+  note2?: number | null;
 }

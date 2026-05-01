@@ -163,7 +163,13 @@ export const ListGradesResponseItem = zod.object({
   id: zod.number(),
   studentId: zod.number(),
   ueId: zod.number(),
-  value: zod.number(),
+  note1: zod.number(),
+  note2: zod.number().nullish(),
+  value: zod
+    .number()
+    .describe(
+      "Computed average of note1 and note2 (or note1 alone if note2 is absent)",
+    ),
 });
 export const ListGradesResponse = zod.array(ListGradesResponseItem);
 
@@ -173,7 +179,8 @@ export const ListGradesResponse = zod.array(ListGradesResponseItem);
 export const CreateGradeBody = zod.object({
   studentId: zod.number(),
   ueId: zod.number(),
-  value: zod.number(),
+  note1: zod.number(),
+  note2: zod.number().nullish(),
 });
 
 /**

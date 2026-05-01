@@ -23,11 +23,20 @@ export interface Grade {
   id: number;
   studentId: number;
   ueId: number;
+  note1: number;
+  note2: number | null;
   value: number;
 }
 
 export interface Settings {
   passingGrade: number;
+}
+
+export function computeAverage(note1: number, note2: number | null | undefined): number {
+  if (note2 !== null && note2 !== undefined) {
+    return Math.round(((note1 + note2) / 2) * 100) / 100;
+  }
+  return note1;
 }
 
 let ueIdCounter = 1;
@@ -58,19 +67,26 @@ export const store: {
   settings: { passingGrade: 10 },
 };
 
-// Seed some grades
-const seedGrades = [
-  { studentId: 1, ueId: 1, value: 14 },
-  { studentId: 1, ueId: 2, value: 12 },
-  { studentId: 2, ueId: 1, value: 8 },
-  { studentId: 2, ueId: 2, value: 15 },
-  { studentId: 3, ueId: 3, value: 11 },
-  { studentId: 4, ueId: 4, value: 16 },
-  { studentId: 5, ueId: 5, value: 7 },
+// Seed some grades with two notes each
+const seedGrades: Array<{ studentId: number; ueId: number; note1: number; note2: number | null }> = [
+  { studentId: 1, ueId: 1, note1: 14, note2: 12 },
+  { studentId: 1, ueId: 2, note1: 12, note2: 14 },
+  { studentId: 2, ueId: 1, note1: 8,  note2: 6  },
+  { studentId: 2, ueId: 2, note1: 15, note2: 16 },
+  { studentId: 3, ueId: 3, note1: 11, note2: 10 },
+  { studentId: 4, ueId: 4, note1: 16, note2: 18 },
+  { studentId: 5, ueId: 5, note1: 7,  note2: 5  },
 ];
 
 for (const g of seedGrades) {
-  store.grades.push({ id: gradeIdCounter++, ...g });
+  store.grades.push({
+    id: gradeIdCounter++,
+    studentId: g.studentId,
+    ueId: g.ueId,
+    note1: g.note1,
+    note2: g.note2,
+    value: computeAverage(g.note1, g.note2),
+  });
 }
 
 export function nextUeId() { return ueIdCounter++; }

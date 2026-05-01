@@ -140,7 +140,7 @@ export default function Students() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-3xl font-serif font-bold text-foreground">Étudiants</h1>
-            {health?.status === "ok" && <CheckCircle2 className="h-5 w-5 text-secondary" title="API Status: OK" />}
+            {health?.status === "ok" && <CheckCircle2 className="h-5 w-5 text-secondary" />}
           </div>
           <p className="text-muted-foreground mt-1">Gestion des dossiers étudiants.</p>
         </div>

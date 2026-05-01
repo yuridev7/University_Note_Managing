@@ -7,6 +7,7 @@ import {
   GraduationCap,
   Settings,
   Menu,
+  FileDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -20,6 +21,7 @@ const navigation = [
   { name: "Étudiants", href: "/etudiants", icon: Users },
   { name: "Unités d'Enseignement", href: "/ues", icon: BookOpen },
   { name: "Saisie des notes", href: "/notes", icon: GraduationCap },
+  { name: "Export PDF", href: "/export", icon: FileDown },
   { name: "Paramètres", href: "/parametres", icon: Settings },
 ];
 

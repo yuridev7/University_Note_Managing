@@ -108,13 +108,17 @@ export interface Grade {
   id: number;
   studentId: number;
   ueId: number;
+  note1: number;
+  note2?: number | null;
+  /** Computed average of note1 and note2 (or note1 alone if note2 is absent) */
   value: number;
 }
 
 export interface CreateGradeBody {
   studentId: number;
   ueId: number;
-  value: number;
+  note1: number;
+  note2?: number | null;
 }
 
 export interface StatsSummary {

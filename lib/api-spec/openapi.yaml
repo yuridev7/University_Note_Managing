@@ -1,22 +1,28 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: University grade management API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: ues
+    description: Unités d'Enseignement
+  - name: students
+    description: Student management
+  - name: grades
+    description: Grade management
+  - name: stats
+    description: Statistics and summaries
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +30,309 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /ues:
+    get:
+      operationId: listUes
+      tags: [ues]
+      summary: List all UEs
+      responses:
+        "200":
+          description: List of UEs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ue"
+    post:
+      operationId: createUe
+      tags: [ues]
+      summary: Create a UE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUeBody"
+      responses:
+        "201":
+          description: Created UE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ue"
+
+  /ues/{id}:
+    get:
+      operationId: getUe
+      tags: [ues]
+      summary: Get a UE by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: UE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ue"
+        "404":
+          description: Not found
+    put:
+      operationId: updateUe
+      tags: [ues]
+      summary: Update a UE
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUeBody"
+      responses:
+        "200":
+          description: Updated UE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ue"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteUe
+      tags: [ues]
+      summary: Delete a UE
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List all students
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Create a student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStudentBody"
+      responses:
+        "201":
+          description: Created student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{id}:
+    get:
+      operationId: getStudent
+      tags: [students]
+      summary: Get a student by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "404":
+          description: Not found
+    put:
+      operationId: updateStudent
+      tags: [students]
+      summary: Update a student
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStudentBody"
+      responses:
+        "200":
+          description: Updated student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteStudent
+      tags: [students]
+      summary: Delete a student
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /grades:
+    get:
+      operationId: listGrades
+      tags: [grades]
+      summary: List all grades
+      responses:
+        "200":
+          description: List of grades
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Grade"
+    post:
+      operationId: createGrade
+      tags: [grades]
+      summary: Create or update a grade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGradeBody"
+      responses:
+        "201":
+          description: Created grade
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Grade"
+
+  /grades/{id}:
+    delete:
+      operationId: deleteGrade
+      tags: [grades]
+      summary: Delete a grade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /stats/summary:
+    get:
+      operationId: getStatsSummary
+      tags: [stats]
+      summary: Get overall statistics
+      responses:
+        "200":
+          description: Summary statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsSummary"
+
+  /stats/students:
+    get:
+      operationId: getStudentStats
+      tags: [stats]
+      summary: Get per-student statistics
+      responses:
+        "200":
+          description: Per-student stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudentStat"
+
+  /stats/ues:
+    get:
+      operationId: getUeStats
+      tags: [stats]
+      summary: Get per-UE statistics
+      responses:
+        "200":
+          description: Per-UE stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UeStat"
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [stats]
+      summary: Get app settings
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    put:
+      operationId: updateSettings
+      tags: [stats]
+      summary: Update app settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Settings"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +343,216 @@ components:
       required:
         - status
 
+    Ue:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        code:
+          type: string
+        cycle:
+          type: string
+          enum: [licence, master]
+        courseType:
+          type: string
+          enum: [jour, soir]
+        coefficient:
+          type: number
+      required:
+        - id
+        - name
+        - code
+        - cycle
+        - courseType
+        - coefficient
+
+    CreateUeBody:
+      type: object
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+        cycle:
+          type: string
+          enum: [licence, master]
+        courseType:
+          type: string
+          enum: [jour, soir]
+        coefficient:
+          type: number
+      required:
+        - name
+        - code
+        - cycle
+        - courseType
+        - coefficient
+
+    Student:
+      type: object
+      properties:
+        id:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        cycle:
+          type: string
+          enum: [licence, master]
+        courseType:
+          type: string
+          enum: [jour, soir]
+        matricule:
+          type: string
+      required:
+        - id
+        - firstName
+        - lastName
+        - cycle
+        - courseType
+        - matricule
+
+    CreateStudentBody:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        cycle:
+          type: string
+          enum: [licence, master]
+        courseType:
+          type: string
+          enum: [jour, soir]
+        matricule:
+          type: string
+      required:
+        - firstName
+        - lastName
+        - cycle
+        - courseType
+        - matricule
+
+    Grade:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        ueId:
+          type: integer
+        value:
+          type: number
+      required:
+        - id
+        - studentId
+        - ueId
+        - value
+
+    CreateGradeBody:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        ueId:
+          type: integer
+        value:
+          type: number
+      required:
+        - studentId
+        - ueId
+        - value
+
+    StatsSummary:
+      type: object
+      properties:
+        totalStudents:
+          type: integer
+        totalUes:
+          type: integer
+        totalGrades:
+          type: integer
+        passRate:
+          type: number
+        averageGrade:
+          type: number
+      required:
+        - totalStudents
+        - totalUes
+        - totalGrades
+        - passRate
+        - averageGrade
+
+    StudentStat:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        cycle:
+          type: string
+        courseType:
+          type: string
+        matricule:
+          type: string
+        average:
+          type: number
+        gradeCount:
+          type: integer
+        validated:
+          type: boolean
+      required:
+        - studentId
+        - firstName
+        - lastName
+        - cycle
+        - courseType
+        - matricule
+        - average
+        - gradeCount
+        - validated
+
+    UeStat:
+      type: object
+      properties:
+        ueId:
+          type: integer
+        name:
+          type: string
+        code:
+          type: string
+        cycle:
+          type: string
+        courseType:
+          type: string
+        average:
+          type: number
+        gradeCount:
+          type: integer
+        passRate:
+          type: number
+      required:
+        - ueId
+        - name
+        - code
+        - cycle
+        - courseType
+        - average
+        - gradeCount
+        - passRate
+
+    Settings:
+      type: object
+      properties:
+        passingGrade:
+          type: number
+      required:
+        - passingGrade

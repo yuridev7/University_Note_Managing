@@ -8,9 +8,11 @@ import {
   Settings,
   Menu,
   FileDown,
+  LogOut,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useAuth } from "@/contexts/auth-context";
 
 interface LayoutProps {
   children: ReactNode;
@@ -27,6 +29,7 @@ const navigation = [
 
 export function Layout({ children }: LayoutProps) {
   const [location] = useLocation();
+  const { user, logout } = useAuth();
 
   const NavLinks = () => (
     <>
@@ -61,6 +64,24 @@ export function Layout({ children }: LayoutProps) {
             );
           })}
         </nav>
+      </div>
+      <div className="border-t border-sidebar-border p-3">
+        <div className="flex items-center gap-2 px-3 py-2 mb-1">
+          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-sidebar-primary text-sidebar-primary-foreground text-xs font-bold">
+            {user?.username.charAt(0).toUpperCase()}
+          </div>
+          <div className="flex flex-col min-w-0">
+            <span className="text-sm font-medium text-sidebar-foreground truncate">{user?.username}</span>
+            <span className="text-xs text-sidebar-foreground/60">Administrateur</span>
+          </div>
+        </div>
+        <button
+          onClick={logout}
+          className="group flex w-full items-center rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors cursor-pointer"
+        >
+          <LogOut className="mr-3 h-5 w-5 flex-shrink-0 text-sidebar-foreground group-hover:text-sidebar-accent-foreground" />
+          Se déconnecter
+        </button>
       </div>
     </>
   );

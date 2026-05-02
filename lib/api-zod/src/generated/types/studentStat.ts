@@ -14,6 +14,7 @@ export interface StudentStat {
   courseType: string;
   niveau: string;
   matricule: string;
+  parcours: string;
   average: number;
   gradeCount: number;
   validated: boolean;

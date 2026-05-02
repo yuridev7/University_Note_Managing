@@ -36,3 +36,27 @@ export function getNiveauxForCycle(cycle: string): string[] {
 export function getCycleFromNiveau(niveau: string): "licence" | "master" {
   return niveau.startsWith("L") ? "licence" : "master";
 }
+
+export const PARCOURS_SUGGESTIONS = [
+  "CCA",
+  "Économie",
+  "Gestion",
+  "Finance",
+  "Droit",
+  "Marketing",
+  "Informatique de Gestion",
+  "Banque & Finance",
+  "Commerce International",
+];
+
+export const PARCOURS_LABELS: Record<string, string> = {
+  CCA: "CCA — Comptabilité, Contrôle, Audit",
+  "Économie": "Économie",
+  "Gestion": "Gestion",
+  "Finance": "Finance",
+  "Droit": "Droit",
+  "Marketing": "Marketing",
+  "Informatique de Gestion": "Informatique de Gestion",
+  "Banque & Finance": "Banque & Finance",
+  "Commerce International": "Commerce International",
+};

@@ -113,6 +113,9 @@ export const ListStudentsResponseItem = zod.object({
     .enum(["L1", "L2", "L3", "M1", "M2"])
     .describe("Année d'études : L1\/L2\/L3 pour Licence, M1\/M2 pour Master"),
   matricule: zod.string(),
+  parcours: zod
+    .string()
+    .describe("Filière \/ spécialisation (ex: CCA, Économie, Gestion)"),
 });
 export const ListStudentsResponse = zod.array(ListStudentsResponseItem);
 
@@ -128,6 +131,9 @@ export const CreateStudentBody = zod.object({
     .enum(["L1", "L2", "L3", "M1", "M2"])
     .describe("Année d'études : L1\/L2\/L3 pour Licence, M1\/M2 pour Master"),
   matricule: zod.string(),
+  parcours: zod
+    .string()
+    .describe("Filière \/ spécialisation (ex: CCA, Économie, Gestion)"),
 });
 
 /**
@@ -147,6 +153,9 @@ export const GetStudentResponse = zod.object({
     .enum(["L1", "L2", "L3", "M1", "M2"])
     .describe("Année d'études : L1\/L2\/L3 pour Licence, M1\/M2 pour Master"),
   matricule: zod.string(),
+  parcours: zod
+    .string()
+    .describe("Filière \/ spécialisation (ex: CCA, Économie, Gestion)"),
 });
 
 /**
@@ -165,6 +174,9 @@ export const UpdateStudentBody = zod.object({
     .enum(["L1", "L2", "L3", "M1", "M2"])
     .describe("Année d'études : L1\/L2\/L3 pour Licence, M1\/M2 pour Master"),
   matricule: zod.string(),
+  parcours: zod
+    .string()
+    .describe("Filière \/ spécialisation (ex: CCA, Économie, Gestion)"),
 });
 
 export const UpdateStudentResponse = zod.object({
@@ -177,6 +189,9 @@ export const UpdateStudentResponse = zod.object({
     .enum(["L1", "L2", "L3", "M1", "M2"])
     .describe("Année d'études : L1\/L2\/L3 pour Licence, M1\/M2 pour Master"),
   matricule: zod.string(),
+  parcours: zod
+    .string()
+    .describe("Filière \/ spécialisation (ex: CCA, Économie, Gestion)"),
 });
 
 /**
@@ -238,6 +253,7 @@ export const GetStudentStatsResponseItem = zod.object({
   courseType: zod.string(),
   niveau: zod.string(),
   matricule: zod.string(),
+  parcours: zod.string(),
   average: zod.number(),
   gradeCount: zod.number(),
   validated: zod.boolean(),

@@ -20,6 +20,7 @@ export interface Student {
   courseType: CourseType;
   niveau: Niveau;
   matricule: string;
+  parcours: string;
 }
 
 export interface Grade {
@@ -62,16 +63,16 @@ export const store: {
     { id: ueIdCounter++, name: "Stratégie d'Entreprise",      code: "STR502", cycle: "master",  courseType: "soir", niveau: "M2", credit: 3 },
   ],
   students: [
-    { id: studentIdCounter++, firstName: "Aminata",  lastName: "Diallo",    cycle: "licence", courseType: "jour", niveau: "L1", matricule: "L1J2024001" },
-    { id: studentIdCounter++, firstName: "Moussa",   lastName: "Koné",      cycle: "licence", courseType: "jour", niveau: "L1", matricule: "L1J2024002" },
-    { id: studentIdCounter++, firstName: "Fatou",    lastName: "Traoré",    cycle: "licence", courseType: "soir", niveau: "L2", matricule: "L2S2024001" },
-    { id: studentIdCounter++, firstName: "Seydou",   lastName: "Coulibaly", cycle: "licence", courseType: "jour", niveau: "L2", matricule: "L2J2024001" },
-    { id: studentIdCounter++, firstName: "Aïcha",    lastName: "Bah",       cycle: "licence", courseType: "soir", niveau: "L3", matricule: "L3S2024001" },
-    { id: studentIdCounter++, firstName: "Omar",     lastName: "Diallo",    cycle: "licence", courseType: "jour", niveau: "L3", matricule: "L3J2024001" },
-    { id: studentIdCounter++, firstName: "Ibrahim",  lastName: "Camara",    cycle: "master",  courseType: "jour", niveau: "M1", matricule: "M1J2024001" },
-    { id: studentIdCounter++, firstName: "Mariam",   lastName: "Sylla",     cycle: "master",  courseType: "soir", niveau: "M1", matricule: "M1S2024001" },
-    { id: studentIdCounter++, firstName: "Kadiatou", lastName: "Barry",     cycle: "master",  courseType: "jour", niveau: "M2", matricule: "M2J2024001" },
-    { id: studentIdCounter++, firstName: "Mamadou",  lastName: "Baldé",     cycle: "master",  courseType: "soir", niveau: "M2", matricule: "M2S2024001" },
+    { id: studentIdCounter++, firstName: "Aminata",  lastName: "Diallo",    cycle: "licence", courseType: "jour", niveau: "L1", matricule: "L1J2024001", parcours: "CCA" },
+    { id: studentIdCounter++, firstName: "Moussa",   lastName: "Koné",      cycle: "licence", courseType: "jour", niveau: "L1", matricule: "L1J2024002", parcours: "Gestion" },
+    { id: studentIdCounter++, firstName: "Fatou",    lastName: "Traoré",    cycle: "licence", courseType: "soir", niveau: "L2", matricule: "L2S2024001", parcours: "Économie" },
+    { id: studentIdCounter++, firstName: "Seydou",   lastName: "Coulibaly", cycle: "licence", courseType: "jour", niveau: "L2", matricule: "L2J2024001", parcours: "CCA" },
+    { id: studentIdCounter++, firstName: "Aïcha",    lastName: "Bah",       cycle: "licence", courseType: "soir", niveau: "L3", matricule: "L3S2024001", parcours: "Économie" },
+    { id: studentIdCounter++, firstName: "Omar",     lastName: "Diallo",    cycle: "licence", courseType: "jour", niveau: "L3", matricule: "L3J2024001", parcours: "Gestion" },
+    { id: studentIdCounter++, firstName: "Ibrahim",  lastName: "Camara",    cycle: "master",  courseType: "jour", niveau: "M1", matricule: "M1J2024001", parcours: "Gestion" },
+    { id: studentIdCounter++, firstName: "Mariam",   lastName: "Sylla",     cycle: "master",  courseType: "soir", niveau: "M1", matricule: "M1S2024001", parcours: "Économie" },
+    { id: studentIdCounter++, firstName: "Kadiatou", lastName: "Barry",     cycle: "master",  courseType: "jour", niveau: "M2", matricule: "M2J2024001", parcours: "CCA" },
+    { id: studentIdCounter++, firstName: "Mamadou",  lastName: "Baldé",     cycle: "master",  courseType: "soir", niveau: "M2", matricule: "M2S2024001", parcours: "Économie" },
   ],
   grades: [],
   settings: { passingGrade: 10 },

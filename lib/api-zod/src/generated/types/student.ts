@@ -17,4 +17,6 @@ export interface Student {
   courseType: StudentCourseType;
   niveau: Niveau;
   matricule: string;
+  /** Filière / spécialisation (ex: CCA, Économie, Gestion) */
+  parcours: string;
 }

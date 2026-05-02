@@ -23,8 +23,8 @@ A university grade management web app for private universities (French language)
 
 ### Features
 - Manage UEs (Unités d'Enseignement) — add, edit, delete — with cycle (Licence/Master), course type (Jour/Soir), niveau (L1/L2/L3/M1/M2), and crédit count
-- Manage students — add, edit, delete — with matricule, cycle, course type, and niveau (L1–M2); filter by niveau
-- Grade entry — select student + UE (filtered by student's cycle & type), enter devoir (40%) + examen (60%); formula: `value = devoir*0.4 + examen*0.6`; live preview of computed final grade; filter students by cycle/type/niveau
+- Manage students — add, edit, delete — with matricule, cycle, course type, niveau (L1–M2), and parcours (CCA, Économie, Gestion, etc.; free-text with suggestions); filter by niveau + parcours
+- Grade entry — UE-centric workflow: choose UE (left panel, filterable by cycle/type/niveau), then see all eligible students; checkbox to designate composants; inline devoir+examen inputs; filter composants by parcours (CCA, Économie, Gestion…); live note finale computation; color-coded rows (green=graded, amber=composant designated, grey=not composing); parcours column in the table
 - Automatic calculation of averages per student and per UE
 - Validated / Not validated status (configurable passing grade threshold, default 10/20)
 - Dashboard with summary statistics (total students, UEs, grades, pass rate, overall average)
@@ -43,6 +43,7 @@ A university grade management web app for private universities (French language)
 - `credit` (not `coefficient`) on UEs
 - `devoir` (40%) and `examen` (60%) for grade components (not `note1`/`note2`)
 - `niveau` enum: L1/L2/L3 → cycle=licence; M1/M2 → cycle=master
+- `parcours` string on Student (free-text, suggestions in `PARCOURS_SUGGESTIONS`; examples: CCA, Économie, Gestion)
 - Shared constants in `artifacts/grade-manager/src/lib/constants.ts`: `CYCLE_LABELS`, `TYPE_LABELS`, `NIVEAU_LABELS`, `getNiveauxForCycle()`
 
 ### API Endpoints (all under `/api`)

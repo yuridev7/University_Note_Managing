@@ -16,4 +16,6 @@ export interface CreateStudentBody {
   courseType: CreateStudentBodyCourseType;
   niveau: Niveau;
   matricule: string;
+  /** Filière / spécialisation (ex: CCA, Économie, Gestion) */
+  parcours: string;
 }

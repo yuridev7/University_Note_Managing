@@ -94,6 +94,8 @@ export interface Student {
   courseType: StudentCourseType;
   niveau: Niveau;
   matricule: string;
+  /** Filière / spécialisation (ex: CCA, Économie, Gestion) */
+  parcours: string;
 }
 
 export type CreateStudentBodyCycle =
@@ -119,6 +121,8 @@ export interface CreateStudentBody {
   courseType: CreateStudentBodyCourseType;
   niveau: Niveau;
   matricule: string;
+  /** Filière / spécialisation (ex: CCA, Économie, Gestion) */
+  parcours: string;
 }
 
 export interface Grade {
@@ -158,6 +162,7 @@ export interface StudentStat {
   courseType: string;
   niveau: string;
   matricule: string;
+  parcours: string;
   average: number;
   gradeCount: number;
   validated: boolean;

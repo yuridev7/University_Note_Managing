@@ -21,7 +21,7 @@ import { Plus, Edit2, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CYCLE_LABELS, TYPE_LABELS, NIVEAU_LABELS, getNiveauxForCycle } from "@/lib/constants";
+import { CYCLE_LABELS, TYPE_LABELS, NIVEAU_LABELS, getNiveauxForCycle, PARCOURS_SUGGESTIONS } from "@/lib/constants";
 
 const studentSchema = z.object({
   firstName: z.string().min(1, "Le prénom est requis"),
@@ -30,6 +30,7 @@ const studentSchema = z.object({
   cycle: z.enum(["licence", "master"]),
   courseType: z.enum(["jour", "soir"]),
   niveau: z.enum(["L1", "L2", "L3", "M1", "M2"]),
+  parcours: z.string().min(1, "Le parcours est requis"),
 });
 
 type StudentFormValues = z.infer<typeof studentSchema>;
@@ -42,21 +43,63 @@ function StudentFormFields({ form }: { form: ReturnType<typeof useForm<StudentFo
     <>
       <div className="grid grid-cols-2 gap-4">
         <FormField control={form.control} name="lastName" render={({ field }) => (
-          <FormItem><FormLabel>Nom</FormLabel><FormControl><Input placeholder="ex: Diallo" {...field} data-testid="input-student-lastname" /></FormControl><FormMessage /></FormItem>
+          <FormItem>
+            <FormLabel>Nom</FormLabel>
+            <FormControl><Input placeholder="ex: Diallo" {...field} /></FormControl>
+            <FormMessage />
+          </FormItem>
         )} />
         <FormField control={form.control} name="firstName" render={({ field }) => (
-          <FormItem><FormLabel>Prénom</FormLabel><FormControl><Input placeholder="ex: Aminata" {...field} data-testid="input-student-firstname" /></FormControl><FormMessage /></FormItem>
+          <FormItem>
+            <FormLabel>Prénom</FormLabel>
+            <FormControl><Input placeholder="ex: Aminata" {...field} /></FormControl>
+            <FormMessage />
+          </FormItem>
         )} />
       </div>
+
       <FormField control={form.control} name="matricule" render={({ field }) => (
-        <FormItem><FormLabel>Matricule</FormLabel><FormControl><Input placeholder="ex: L1J2024001" {...field} data-testid="input-student-matricule" /></FormControl><FormMessage /></FormItem>
+        <FormItem>
+          <FormLabel>Matricule</FormLabel>
+          <FormControl><Input placeholder="ex: L1J2024001" {...field} /></FormControl>
+          <FormMessage />
+        </FormItem>
       )} />
+
+      {/* Parcours with datalist suggestions */}
+      <FormField control={form.control} name="parcours" render={({ field }) => (
+        <FormItem>
+          <FormLabel>Parcours / Filière</FormLabel>
+          <FormControl>
+            <div className="relative">
+              <Input
+                placeholder="ex: CCA, Économie, Gestion…"
+                list="parcours-datalist"
+                {...field}
+              />
+              <datalist id="parcours-datalist">
+                {PARCOURS_SUGGESTIONS.map((p) => (
+                  <option key={p} value={p} />
+                ))}
+              </datalist>
+            </div>
+          </FormControl>
+          <p className="text-xs text-muted-foreground mt-1">
+            Suggestions : {PARCOURS_SUGGESTIONS.slice(0, 5).join(", ")}…
+          </p>
+          <FormMessage />
+        </FormItem>
+      )} />
+
       <div className="grid grid-cols-2 gap-4">
         <FormField control={form.control} name="cycle" render={({ field }) => (
           <FormItem>
             <FormLabel>Cycle</FormLabel>
-            <Select onValueChange={(v) => { field.onChange(v); form.setValue("niveau", "" as never); }} value={field.value}>
-              <FormControl><SelectTrigger data-testid="select-student-cycle"><SelectValue placeholder="Cycle" /></SelectTrigger></FormControl>
+            <Select
+              onValueChange={(v) => { field.onChange(v); form.setValue("niveau", "" as never); }}
+              value={field.value}
+            >
+              <FormControl><SelectTrigger><SelectValue placeholder="Cycle" /></SelectTrigger></FormControl>
               <SelectContent>
                 <SelectItem value="licence">Licence</SelectItem>
                 <SelectItem value="master">Master</SelectItem>
@@ -69,7 +112,7 @@ function StudentFormFields({ form }: { form: ReturnType<typeof useForm<StudentFo
           <FormItem>
             <FormLabel>Type de cours</FormLabel>
             <Select onValueChange={field.onChange} value={field.value}>
-              <FormControl><SelectTrigger data-testid="select-student-type"><SelectValue placeholder="Type" /></SelectTrigger></FormControl>
+              <FormControl><SelectTrigger><SelectValue placeholder="Type" /></SelectTrigger></FormControl>
               <SelectContent>
                 <SelectItem value="jour">Cours du Jour</SelectItem>
                 <SelectItem value="soir">Cours du Soir</SelectItem>
@@ -79,11 +122,12 @@ function StudentFormFields({ form }: { form: ReturnType<typeof useForm<StudentFo
           </FormItem>
         )} />
       </div>
+
       <FormField control={form.control} name="niveau" render={({ field }) => (
         <FormItem>
           <FormLabel>Année / Niveau</FormLabel>
           <Select onValueChange={field.onChange} value={field.value}>
-            <FormControl><SelectTrigger data-testid="select-student-niveau"><SelectValue placeholder="Sélectionner l'année" /></SelectTrigger></FormControl>
+            <FormControl><SelectTrigger><SelectValue placeholder="Sélectionner l'année" /></SelectTrigger></FormControl>
             <SelectContent>
               {niveaux.map((n) => (
                 <SelectItem key={n} value={n}>{NIVEAU_LABELS[n]}</SelectItem>
@@ -111,6 +155,7 @@ export default function Students() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editingStudentId, setEditingStudentId] = useState<number | null>(null);
   const [filterNiveau, setFilterNiveau] = useState<string>("all");
+  const [filterParcours, setFilterParcours] = useState<string>("all");
 
   const { data: editingStudentData } = useGetStudent(editingStudentId ?? 0, {
     query: { enabled: !!editingStudentId, queryKey: getGetStudentQueryKey(editingStudentId ?? 0) },
@@ -118,12 +163,18 @@ export default function Students() {
 
   const addForm = useForm<StudentFormValues>({
     resolver: zodResolver(studentSchema),
-    defaultValues: { firstName: "", lastName: "", matricule: "", cycle: "licence", courseType: "jour", niveau: "L1" },
+    defaultValues: {
+      firstName: "", lastName: "", matricule: "",
+      cycle: "licence", courseType: "jour", niveau: "L1", parcours: "",
+    },
   });
 
   const editForm = useForm<StudentFormValues>({
     resolver: zodResolver(studentSchema),
-    defaultValues: { firstName: "", lastName: "", matricule: "", cycle: "licence", courseType: "jour", niveau: "L1" },
+    defaultValues: {
+      firstName: "", lastName: "", matricule: "",
+      cycle: "licence", courseType: "jour", niveau: "L1", parcours: "",
+    },
   });
 
   useEffect(() => {
@@ -135,6 +186,7 @@ export default function Students() {
         cycle: editingStudentData.cycle as "licence" | "master",
         courseType: editingStudentData.courseType as "jour" | "soir",
         niveau: editingStudentData.niveau as "L1" | "L2" | "L3" | "M1" | "M2",
+        parcours: editingStudentData.parcours,
       });
     }
   }, [editingStudentData, editForm]);
@@ -179,9 +231,15 @@ export default function Students() {
   };
 
   const niveauxAvailable = ["L1", "L2", "L3", "M1", "M2"];
-  const filteredStudents = filterNiveau === "all"
-    ? students ?? []
-    : students?.filter((s) => s.niveau === filterNiveau) ?? [];
+
+  // Collect unique parcours from current student list
+  const parcoursAvailable = [...new Set(students?.map((s) => s.parcours).filter(Boolean))].sort();
+
+  const filteredStudents = students?.filter((s) => {
+    if (filterNiveau !== "all" && s.niveau !== filterNiveau) return false;
+    if (filterParcours !== "all" && s.parcours !== filterParcours) return false;
+    return true;
+  }) ?? [];
 
   return (
     <div className="space-y-6">
@@ -196,17 +254,17 @@ export default function Students() {
 
         <Dialog open={isAddOpen} onOpenChange={(open) => { if (!open) addForm.reset(); setIsAddOpen(open); }}>
           <DialogTrigger asChild>
-            <Button data-testid="button-add-student">
+            <Button>
               <Plus className="mr-2 h-4 w-4" /> Nouvel Étudiant
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-w-lg">
             <DialogHeader><DialogTitle className="font-serif">Ajouter un étudiant</DialogTitle></DialogHeader>
             <Form {...addForm}>
               <form onSubmit={addForm.handleSubmit(onAdd)} className="space-y-4">
                 <StudentFormFields form={addForm} />
                 <DialogFooter>
-                  <Button type="submit" disabled={createStudent.isPending} data-testid="button-student-submit">Enregistrer</Button>
+                  <Button type="submit" disabled={createStudent.isPending}>Enregistrer</Button>
                 </DialogFooter>
               </form>
             </Form>
@@ -214,20 +272,48 @@ export default function Students() {
         </Dialog>
       </div>
 
-      {/* Filter by niveau */}
-      <div className="flex flex-wrap gap-2 items-center">
-        <span className="text-sm text-muted-foreground font-medium">Filtrer par niveau :</span>
-        {["all", ...niveauxAvailable].map((n) => (
-          <Button
-            key={n}
-            variant={filterNiveau === n ? "default" : "outline"}
-            size="sm"
-            onClick={() => setFilterNiveau(n)}
-            data-testid={`filter-student-niveau-${n}`}
-          >
-            {n === "all" ? "Tous" : NIVEAU_LABELS[n]}
-          </Button>
-        ))}
+      {/* Filters */}
+      <div className="flex flex-wrap gap-4 items-start">
+        <div>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Niveau</p>
+          <div className="flex flex-wrap gap-1.5">
+            {["all", ...niveauxAvailable].map((n) => (
+              <Button
+                key={n}
+                variant={filterNiveau === n ? "default" : "outline"}
+                size="sm"
+                onClick={() => setFilterNiveau(n)}
+              >
+                {n === "all" ? "Tous" : n}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        {parcoursAvailable.length > 0 && (
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Parcours</p>
+            <div className="flex flex-wrap gap-1.5">
+              <Button
+                variant={filterParcours === "all" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setFilterParcours("all")}
+              >
+                Tous
+              </Button>
+              {parcoursAvailable.map((p) => (
+                <Button
+                  key={p}
+                  variant={filterParcours === p ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setFilterParcours(p)}
+                >
+                  {p}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <Card className="border-border shadow-sm overflow-hidden">
@@ -240,16 +326,17 @@ export default function Students() {
             <div className="text-center py-16">
               <AlertCircle className="mx-auto h-10 w-10 text-muted-foreground mb-4" />
               <h3 className="text-lg font-serif text-foreground mb-1">Aucun étudiant</h3>
-              <p className="text-muted-foreground text-sm">Aucun étudiant pour ce niveau.</p>
+              <p className="text-muted-foreground text-sm">Aucun étudiant pour ces filtres.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader className="bg-muted/50">
                   <TableRow>
-                    <TableHead>Matricule</TableHead>
+                    <TableHead className="w-[110px]">Matricule</TableHead>
                     <TableHead>Nom complet</TableHead>
-                    <TableHead>Niveau</TableHead>
+                    <TableHead>Parcours</TableHead>
+                    <TableHead className="text-center w-14">Niv.</TableHead>
                     <TableHead>Programme</TableHead>
                     <TableHead className="text-right">Moyenne</TableHead>
                     <TableHead className="text-center">Statut</TableHead>
@@ -260,18 +347,23 @@ export default function Students() {
                   {filteredStudents.map((student) => {
                     const stat = stats?.find((s) => s.studentId === student.id);
                     return (
-                      <TableRow key={student.id} className="hover:bg-muted/30 transition-colors" data-testid={`row-student-${student.id}`}>
-                        <TableCell className="font-mono text-sm font-medium text-muted-foreground">{student.matricule}</TableCell>
+                      <TableRow key={student.id} className="hover:bg-muted/30 transition-colors">
+                        <TableCell className="font-mono text-sm text-muted-foreground">{student.matricule}</TableCell>
                         <TableCell>
-                          <div className="font-semibold text-foreground">{student.lastName.toUpperCase()} {student.firstName}</div>
+                          <div className="font-semibold text-sm">{student.lastName.toUpperCase()} {student.firstName}</div>
                         </TableCell>
                         <TableCell>
-                          <Badge className="font-mono">{student.niveau}</Badge>
+                          <Badge variant="secondary" className="font-normal text-xs">
+                            {student.parcours}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <Badge className="font-mono text-xs">{student.niveau}</Badge>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <Badge variant="outline">{CYCLE_LABELS[student.cycle]}</Badge>
-                            <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">{TYPE_LABELS[student.courseType]}</span>
+                            <Badge variant="outline" className="text-xs">{CYCLE_LABELS[student.cycle]}</Badge>
+                            <span className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded">{TYPE_LABELS[student.courseType]}</span>
                           </div>
                         </TableCell>
                         <TableCell className="text-right font-mono font-semibold">
@@ -290,7 +382,7 @@ export default function Students() {
                               {stat.validated ? "Validé" : "Ajourné"}
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="text-muted-foreground border-dashed">N/A</Badge>
+                            <Badge variant="outline" className="text-muted-foreground border-dashed text-xs">N/A</Badge>
                           )}
                         </TableCell>
                         <TableCell className="text-right">
@@ -300,11 +392,11 @@ export default function Students() {
                               else setEditingStudentId(student.id);
                             }}>
                               <DialogTrigger asChild>
-                                <Button variant="ghost" size="icon" data-testid={`button-edit-student-${student.id}`}>
+                                <Button variant="ghost" size="icon">
                                   <Edit2 className="h-4 w-4" />
                                 </Button>
                               </DialogTrigger>
-                              <DialogContent>
+                              <DialogContent className="max-w-lg">
                                 <DialogHeader><DialogTitle className="font-serif">Modifier l'étudiant</DialogTitle></DialogHeader>
                                 <Form {...editForm}>
                                   <form onSubmit={editForm.handleSubmit(onEdit)} className="space-y-4">
@@ -319,7 +411,7 @@ export default function Students() {
 
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
-                                <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10" data-testid={`button-delete-student-${student.id}`}>
+                                <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10">
                                   <Trash2 className="h-4 w-4" />
                                 </Button>
                               </AlertDialogTrigger>
@@ -332,7 +424,12 @@ export default function Students() {
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
                                   <AlertDialogCancel>Annuler</AlertDialogCancel>
-                                  <AlertDialogAction onClick={() => handleDelete(student.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Supprimer</AlertDialogAction>
+                                  <AlertDialogAction
+                                    onClick={() => handleDelete(student.id)}
+                                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                  >
+                                    Supprimer
+                                  </AlertDialogAction>
                                 </AlertDialogFooter>
                               </AlertDialogContent>
                             </AlertDialog>

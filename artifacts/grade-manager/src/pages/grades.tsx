@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { BookOpen, CheckCircle2, Loader2, Save, Trash2, XCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CYCLE_LABELS, TYPE_LABELS, NIVEAU_LABELS, getNiveauxForCycle } from "@/lib/constants";
+import { CYCLE_LABELS, TYPE_LABELS, NIVEAU_LABELS, getNiveauxForCycle, PARCOURS_SUGGESTIONS } from "@/lib/constants";
 
 type RowState = {
   selected: boolean;
@@ -41,6 +41,7 @@ export default function Grades() {
   const [filterCycle, setFilterCycle] = useState<string>("all");
   const [filterNiveau, setFilterNiveau] = useState<string>("all");
   const [filterType, setFilterType] = useState<string>("all");
+  const [filterParcours, setFilterParcours] = useState<string>("all");
   const [selectedUeId, setSelectedUeId] = useState<number | null>(null);
 
   const { data: grades, isLoading: loadingGrades } = useListGrades();
@@ -58,7 +59,21 @@ export default function Grades() {
   const selectedUe = ues?.find((u) => u.id === selectedUeId) ?? null;
 
   const eligibleStudents = selectedUe
-    ? (students?.filter((s) => s.cycle === selectedUe.cycle && s.courseType === selectedUe.courseType) ?? [])
+    ? (students?.filter((s) => {
+        if (s.cycle !== selectedUe.cycle || s.courseType !== selectedUe.courseType) return false;
+        if (filterParcours !== "all" && s.parcours !== filterParcours) return false;
+        return true;
+      }) ?? [])
+    : [];
+
+  // Unique parcours from ALL eligible students for this UE (ignoring parcours filter)
+  const parcoursForUe = selectedUe
+    ? [...new Set(
+        students
+          ?.filter((s) => s.cycle === selectedUe.cycle && s.courseType === selectedUe.courseType)
+          .map((s) => s.parcours)
+          .filter(Boolean)
+      )].sort()
     : [];
 
   const ueGrades = grades?.filter((g) => g.ueId === selectedUeId) ?? [];
@@ -232,6 +247,40 @@ export default function Grades() {
                 </div>
               </div>
 
+              {/* Parcours filter — applies to eligible students list */}
+              {(parcoursForUe.length > 0 || !selectedUe) && (
+                <div className="border-t border-border pt-3">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">
+                    Parcours des composants
+                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    <button
+                      onClick={() => setFilterParcours("all")}
+                      className={`text-xs px-2 py-1 rounded border transition-colors ${
+                        filterParcours === "all"
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-card border-border text-foreground hover:bg-accent"
+                      }`}
+                    >
+                      Tous
+                    </button>
+                    {(parcoursForUe.length > 0 ? parcoursForUe : PARCOURS_SUGGESTIONS.slice(0, 5)).map((p) => (
+                      <button
+                        key={p}
+                        onClick={() => setFilterParcours(p)}
+                        className={`text-xs px-2 py-1 rounded border transition-colors ${
+                          filterParcours === p
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "bg-card border-border text-foreground hover:bg-accent"
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* UE list */}
               <div className="border-t border-border pt-3 space-y-1">
                 <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">
@@ -358,9 +407,10 @@ export default function Grades() {
                           <TableHead className="w-10 text-center">
                             <span className="sr-only">Composant</span>
                           </TableHead>
-                          <TableHead className="w-[120px]">Matricule</TableHead>
+                          <TableHead className="w-[110px]">Matricule</TableHead>
                           <TableHead>Étudiant</TableHead>
-                          <TableHead className="text-center w-16">Niv.</TableHead>
+                          <TableHead className="w-24">Parcours</TableHead>
+                          <TableHead className="text-center w-14">Niv.</TableHead>
                           <TableHead className="text-center w-20">UE</TableHead>
                           <TableHead className="text-center w-28">
                             Devoir
@@ -422,6 +472,13 @@ export default function Grades() {
                                 <div className="font-semibold text-sm text-foreground">
                                   {student.lastName.toUpperCase()} {student.firstName}
                                 </div>
+                              </TableCell>
+
+                              {/* Parcours */}
+                              <TableCell>
+                                <Badge variant="secondary" className="text-xs font-normal">
+                                  {student.parcours}
+                                </Badge>
                               </TableCell>
 
                               {/* Niveau */}

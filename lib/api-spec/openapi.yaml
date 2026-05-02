@@ -420,6 +420,9 @@ components:
           $ref: "#/components/schemas/Niveau"
         matricule:
           type: string
+        parcours:
+          type: string
+          description: "Filière / spécialisation (ex: CCA, Économie, Gestion)"
       required:
         - id
         - firstName
@@ -428,6 +431,7 @@ components:
         - courseType
         - niveau
         - matricule
+        - parcours
 
     CreateStudentBody:
       type: object
@@ -446,6 +450,9 @@ components:
           $ref: "#/components/schemas/Niveau"
         matricule:
           type: string
+        parcours:
+          type: string
+          description: "Filière / spécialisation (ex: CCA, Économie, Gestion)"
       required:
         - firstName
         - lastName
@@ -453,6 +460,7 @@ components:
         - courseType
         - niveau
         - matricule
+        - parcours
 
     Grade:
       type: object
@@ -536,6 +544,8 @@ components:
           type: string
         matricule:
           type: string
+        parcours:
+          type: string
         average:
           type: number
         gradeCount:
@@ -550,6 +560,7 @@ components:
         - courseType
         - niveau
         - matricule
+        - parcours
         - average
         - gradeCount
         - validated

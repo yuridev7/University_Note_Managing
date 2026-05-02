@@ -44,6 +44,7 @@ router.get("/stats/students", (_req, res) => {
       courseType: s.courseType,
       niveau: s.niveau,
       matricule: s.matricule,
+      parcours: s.parcours,
       average: Math.round(average * 100) / 100,
       gradeCount: sg.length,
       validated: sg.length > 0 && average >= settings.passingGrade,

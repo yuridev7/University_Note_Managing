@@ -5,6 +5,7 @@ import {
   getListStudentsQueryKey, getGetStudentStatsQueryKey, getGetStatsSummaryQueryKey,
   getGetStudentQueryKey, useHealthCheck, getHealthCheckQueryKey,
 } from "@workspace/api-client-react";
+import type { Student } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -17,11 +18,25 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Edit2, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Plus, Edit2, Trash2, CheckCircle2, AlertCircle, Wand2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CYCLE_LABELS, TYPE_LABELS, NIVEAU_LABELS, getNiveauxForCycle, PARCOURS_SUGGESTIONS } from "@/lib/constants";
+
+/** Génère le prochain matricule disponible selon le modèle {niveau}{J|S}{année}{seq:3chiffres} */
+function generateMatricule(niveau: string, courseType: string, existingStudents: Student[]): string {
+  const year = new Date().getFullYear();
+  const typeCode = courseType === "jour" ? "J" : "S";
+  const prefix = `${niveau}${typeCode}${year}`;
+  const usedSeqs = existingStudents
+    .map((s) => s.matricule)
+    .filter((m) => m.startsWith(prefix))
+    .map((m) => parseInt(m.slice(prefix.length), 10))
+    .filter((n) => !isNaN(n));
+  const nextSeq = usedSeqs.length > 0 ? Math.max(...usedSeqs) + 1 : 1;
+  return `${prefix}${String(nextSeq).padStart(3, "0")}`;
+}
 
 const studentSchema = z.object({
   firstName: z.string().min(1, "Le prénom est requis"),
@@ -35,9 +50,26 @@ const studentSchema = z.object({
 
 type StudentFormValues = z.infer<typeof studentSchema>;
 
-function StudentFormFields({ form }: { form: ReturnType<typeof useForm<StudentFormValues>> }) {
+function StudentFormFields({
+  form,
+  existingStudents,
+  isAddMode = false,
+}: {
+  form: ReturnType<typeof useForm<StudentFormValues>>;
+  existingStudents?: Student[];
+  isAddMode?: boolean;
+}) {
   const selectedCycle = useWatch({ control: form.control, name: "cycle" });
+  const selectedNiveau = useWatch({ control: form.control, name: "niveau" });
+  const selectedCourseType = useWatch({ control: form.control, name: "courseType" });
   const niveaux = getNiveauxForCycle(selectedCycle);
+
+  // Auto-generate matricule in add mode whenever niveau or courseType changes
+  useEffect(() => {
+    if (!isAddMode || !existingStudents || !selectedNiveau || !selectedCourseType) return;
+    const auto = generateMatricule(selectedNiveau, selectedCourseType, existingStudents);
+    form.setValue("matricule", auto, { shouldValidate: true });
+  }, [selectedNiveau, selectedCourseType, isAddMode, existingStudents]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
@@ -60,8 +92,22 @@ function StudentFormFields({ form }: { form: ReturnType<typeof useForm<StudentFo
 
       <FormField control={form.control} name="matricule" render={({ field }) => (
         <FormItem>
-          <FormLabel>Matricule</FormLabel>
-          <FormControl><Input placeholder="ex: L1J2024001" {...field} /></FormControl>
+          <div className="flex items-center justify-between">
+            <FormLabel>Matricule</FormLabel>
+            {isAddMode && (
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                <Wand2 className="h-3 w-3" />
+                Généré automatiquement · modifiable
+              </span>
+            )}
+          </div>
+          <FormControl>
+            <Input
+              placeholder="ex: L1J2026001"
+              className="font-mono"
+              {...field}
+            />
+          </FormControl>
           <FormMessage />
         </FormItem>
       )} />
@@ -252,7 +298,22 @@ export default function Students() {
           <p className="text-muted-foreground mt-1">Gestion des dossiers étudiants.</p>
         </div>
 
-        <Dialog open={isAddOpen} onOpenChange={(open) => { if (!open) addForm.reset(); setIsAddOpen(open); }}>
+        <Dialog
+          open={isAddOpen}
+          onOpenChange={(open) => {
+            if (open) {
+              // Pre-fill matricule for default niveau=L1 + courseType=jour on open
+              const auto = students ? generateMatricule("L1", "jour", students) : "";
+              addForm.reset({
+                firstName: "", lastName: "", matricule: auto,
+                cycle: "licence", courseType: "jour", niveau: "L1", parcours: "",
+              });
+            } else {
+              addForm.reset();
+            }
+            setIsAddOpen(open);
+          }}
+        >
           <DialogTrigger asChild>
             <Button>
               <Plus className="mr-2 h-4 w-4" /> Nouvel Étudiant
@@ -262,7 +323,7 @@ export default function Students() {
             <DialogHeader><DialogTitle className="font-serif">Ajouter un étudiant</DialogTitle></DialogHeader>
             <Form {...addForm}>
               <form onSubmit={addForm.handleSubmit(onAdd)} className="space-y-4">
-                <StudentFormFields form={addForm} />
+                <StudentFormFields form={addForm} existingStudents={students ?? []} isAddMode />
                 <DialogFooter>
                   <Button type="submit" disabled={createStudent.isPending}>Enregistrer</Button>
                 </DialogFooter>
